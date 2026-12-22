@@ -1,0 +1,200 @@
+{
+  "bollywood": {
+    "name": "Bollywood Party",
+    "desc": "High-energy Hindi & Punjabi bangers",
+    "tracks": [
+      {
+        "id": "hoNb6HuNmU0",
+        "title": "Khairiyat (Bonus Track) | Chhichhore",
+        "author": "T-Series",
+        "duration": 239
+      },
+      {
+        "id": "TI7RQO2cuh0",
+        "title": "Dil Lutiya | Jazzy B ft. Apache Indian",
+        "author": "Tips Punjabi",
+        "duration": 181
+      },
+      {
+        "id": "wZ9bzLnBwwQ",
+        "title": "Dance Basanti - Lyrical Video | Emraan Hashmi, Shraddha Kapoor",
+        "author": "Sony Music India",
+        "duration": 230
+      },
+      {
+        "id": "dCmp56tSSmA",
+        "title": "Diljit Dosanjh: Born To Shine (Official Music Video) G.O.A.T",
+        "author": "Diljit Dosanjh",
+        "duration": 218
+      },
+      {
+        "id": "EgXkduRe9ZU",
+        "title": "Mahiya (Official Music Video) Badshah x Shreya Ghoshal",
+        "author": "Badshah and Shreya Ghoshal Official",
+        "duration": 155
+      },
+      {
+        "id": "FmphinKI_nI",
+        "title": "Baarish Mein Tum (Nehu-Rohu Version) Neha Kakkar, Rohanpreet",
+        "author": "T-Series",
+        "duration": 260
+      },
+      {
+        "id": "NbyHNASFi6U",
+        "title": "Blue Eyes Full Video Song | Yo Yo Honey Singh",
+        "author": "T-Series",
+        "duration": 243
+      },
+      {
+        "id": "fyno2GRGgVg",
+        "title": "Tumhi Ho Bandhu | Cocktail | Saif Ali Khan, Deepika Padukone",
+        "author": "Sony Music India",
+        "duration": 286
+      }
+    ]
+  },
+  "lofi": {
+    "name": "Lofi Chill",
+    "desc": "Relaxed lofi beats for late-night sessions",
+    "tracks": [
+      {
+        "id": "lTRiuFIWV54",
+        "title": "1 A.M Study Session 📚 [lofi hip hop]",
+        "author": "Lofi Girl",
+        "duration": 3674
+      },
+      {
+        "id": "CLeZyIID9Bo",
+        "title": "Chill Lofi Mix [chill lo-fi hip hop beats]",
+        "author": "Settle",
+        "duration": 6292
+      },
+      {
+        "id": "-1CwZ-U7UEs",
+        "title": "1 Hour Of Pure Lofi | Metro Version | Arijit Singh lofi To Travel/Study/Drive/Chill/Relaxing/Peace",
+        "author": "One lofi",
+        "duration": 3835
+      },
+      {
+        "id": "qzyl0f3mRG0",
+        "title": "Jazz Beats [lofi jazz, jazzhop, lo-fi hip hop]",
+        "author": "Settle",
+        "duration": 6108
+      },
+      {
+        "id": "vIQAt0eIu2k",
+        "title": "Lofi Lovee - Ved Sharma & Asees Kaur (Lyrics) | Lyrical Bam Hindi",
+        "author": "LYRICAL BAM HINDI",
+        "duration": 214
+      }
+    ]
+  },
+  "edm": {
+    "name": "EDM Night",
+    "desc": "Festival drops and electronic anthems",
+    "tracks": [
+      {
+        "id": "60ItHLz5WEA",
+        "title": "Alan Walker - Faded",
+        "author": "Alan Walker",
+        "duration": 213
+      },
+      {
+        "id": "ALZHF5UqnU4",
+        "title": "Marshmello - Alone (Official Music Video)",
+        "author": "Marshmello",
+        "duration": 200
+      },
+      {
+        "id": "IcrbM1l_BoI",
+        "title": "Avicii - Wake Me Up (Official Video)",
+        "author": "Avicii",
+        "duration": 273
+      },
+      {
+        "id": "gCYcHz2k5x0",
+        "title": "Martin Garrix - Animals (Official Video)",
+        "author": "STMPD RCRDS",
+        "duration": 192
+      },
+      {
+        "id": "c5XOk4rZrPo",
+        "title": "House EDM Party Mix 2026 | Club & Dance Music",
+        "author": "Patrave",
+        "duration": 835
+      },
+      {
+        "id": "ebXbLfLACGM",
+        "title": "Calvin Harris - Summer (Official Video)",
+        "author": "Calvin Harris",
+        "duration": 234
+      },
+      {
+        "id": "JRfuAukYTKg",
+        "title": "David Guetta - Titanium ft. Sia (Official Video)",
+        "author": "David Guetta",
+        "duration": 246
+      },
+      {
+        "id": "PT2_F-1esPk",
+        "title": "The Chainsmokers - Closer (Lyric) ft. Halsey",
+        "author": "The Chainsmokers",
+        "duration": 262
+      }
+    ]
+  },
+  "retro": {
+    "name": "90s Retro",
+    "desc": "Nostalgic 90s hits to sing along",
+    "tracks": [
+      {
+        "id": "Op_UWVBWj3c",
+        "title": "Kiska Hai Ye Tumko Intezar Main Hoon Na - Shahrukh Khan | Sonu Nigam | 90s Hits Hindi Songs",
+        "author": "AKS Music Studios",
+        "duration": 408
+      },
+      {
+        "id": "iqIq4B1rgl4",
+        "title": "Peter Andre - Mysterious Girl (Official Music Video)",
+        "author": "RHINO",
+        "duration": 219
+      },
+      {
+        "id": "ZyhrYis509A",
+        "title": "Aqua - Barbie Girl (Official Music Video)",
+        "author": "Aqua",
+        "duration": 202
+      },
+      {
+        "id": "4fndeDfaWCg",
+        "title": "Backstreet Boys - I Want It That Way (Official HD Video)",
+        "author": "Backstreet Boys",
+        "duration": 220
+      },
+      {
+        "id": "gJLIiF15wjQ",
+        "title": "Spice Girls - Wannabe (Official Music Video)",
+        "author": "Spice Girls",
+        "duration": 236
+      },
+      {
+        "id": "llyiQ4I-mcQ",
+        "title": "Vengaboys - Boom, Boom, Boom, Boom!!",
+        "author": "Vengaboys",
+        "duration": 204
+      },
+      {
+        "id": "d73tiBBzvFM",
+        "title": "Ace of Base - All That She Wants (Official Music Video)",
+        "author": "Ace of Base",
+        "duration": 214
+      },
+      {
+        "id": "68ugkg9RePc",
+        "title": "Eiffel 65 - Blue (Da Ba Dee) [Gabry Ponte Ice Pop Mix] (Original Video with subtitles)",
+        "author": "Bliss Corporation",
+        "duration": 220
+      }
+    ]
+  }
+}

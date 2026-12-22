@@ -1,0 +1,14 @@
+{
+  "name": "pocket-dj",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "POCKET DJ — host a party, search YouTube, build playlists, and sync audio across devices in real time",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
