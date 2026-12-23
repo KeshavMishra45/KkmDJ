@@ -32,6 +32,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const EQ_KEYS = ['master', 'bass', 'mid', 'treble', 'gain', 'echo', 'filter', 'reverb'];
 const DEFAULT_EQ = { master: 42, bass: 55, mid: 52, treble: 42, gain: 65, echo: 55, filter: 25, reverb: 65 };
 const YT_ID = /^[\w-]{11}$/;
+const SYNC_HOLD_MS = 1000;
 
 let PRESETS = {};
 try { PRESETS = JSON.parse(fs.readFileSync(PRESETS_FILE, 'utf8')); } catch { PRESETS = {}; }
@@ -63,6 +64,7 @@ function newParty(code, hostKey) {
     basePosition: 0,
     updatedAt: Date.now(),
     rev: 0,
+    controlRev: 0,
     queue: [],
     playlist: [],
     history: [],
@@ -70,6 +72,8 @@ function newParty(code, hostKey) {
     devices: new Map(),
     clients: new Set(),
     _timer: null,
+    _holdTimer: null,
+    _holdUntil: 0,
   };
 }
 
@@ -99,6 +103,7 @@ function persistPayload() {
       basePosition: r.basePosition,
       updatedAt: r.updatedAt,
       rev: r.rev,
+      controlRev: r.controlRev,
       queue: r.queue,
       playlist: r.playlist,
       history: r.history,
@@ -121,6 +126,7 @@ function loadParties() {
       room.basePosition = Math.max(0, Number(r.basePosition) || 0);
       room.updatedAt = Number(r.updatedAt) || Date.now();
       room.rev = Number(r.rev) || 0;
+      room.controlRev = Number(r.controlRev) || 0;
       room.queue = (r.queue || []).filter((t) => t && YT_ID.test(t.id)).map((t) => ({ ...t, uid: t.uid || uid() }));
       room.playlist = (r.playlist || []).filter((t) => t && YT_ID.test(t.id)).map((t) => ({ ...t, uid: t.uid || uid() }));
       room.history = (r.history || []).filter((t) => t && YT_ID.test(t.id)).slice(-25);
@@ -173,6 +179,56 @@ function scheduleEnd(room) {
   room._timer.unref?.();
 }
 
+function cancelHold(room) {
+  const had = !!(room._holdTimer || room._holdUntil);
+  if (room._holdTimer) { clearTimeout(room._holdTimer); room._holdTimer = null; }
+  room._holdUntil = 0;
+  return had;
+}
+
+function scheduleHoldResume(room) {
+  if (room._holdTimer) clearTimeout(room._holdTimer);
+  const delay = Math.max(50, room._holdUntil - Date.now());
+  room._holdTimer = setTimeout(() => {
+    room._holdTimer = null;
+    room._holdUntil = 0;
+    if (!room.now) return;
+    if (!room.playing) {
+      room.playing = true;
+      room.updatedAt = Date.now();
+      room.controlRev = (room.controlRev || 0) + 1;
+      room.rev++;
+      scheduleEnd(room);
+      save();
+      broadcast(room);
+    }
+  }, delay);
+  room._holdTimer.unref?.();
+}
+
+function startSyncHold(room) {
+  if (!room.now) return;
+  if (room._holdTimer) {
+    room._holdUntil = Date.now() + SYNC_HOLD_MS;
+    scheduleHoldResume(room);
+    room.rev++;
+    save();
+    broadcast(room);
+    return;
+  }
+  if (!room.playing) return;
+  room.basePosition = currentPosition(room);
+  room.playing = false;
+  room.updatedAt = Date.now();
+  clearTimer(room);
+  room._holdUntil = Date.now() + SYNC_HOLD_MS;
+  scheduleHoldResume(room);
+  room.controlRev = (room.controlRev || 0) + 1;
+  room.rev++;
+  save();
+  broadcast(room);
+}
+
 function snapshot(room) {
   const serverNow = Date.now();
   return {
@@ -184,6 +240,9 @@ function snapshot(room) {
     position: currentPosition(room, serverNow),
     serverNow,
     rev: room.rev,
+    controlRev: room.controlRev || 0,
+    syncHold: !!room._holdUntil,
+    holdRemaining: room._holdUntil ? Math.max(0, room._holdUntil - serverNow) : 0,
     queue: room.queue,
     playlist: room.playlist,
     eq: room.eq,
@@ -230,6 +289,7 @@ function startTrack(room, track, { keepUid = false, pushHistory = true } = {}) {
   room.playing = true;
   room.basePosition = 0;
   room.updatedAt = Date.now();
+  room.controlRev = (room.controlRev || 0) + 1;
   scheduleEnd(room);
   bump(room);
 }
@@ -253,6 +313,7 @@ function advance(room) {
     room.updatedAt = Date.now();
     clearTimer(room);
   }
+  room.controlRev = (room.controlRev || 0) + 1;
   bump(room);
 }
 
@@ -504,6 +565,7 @@ function handleEvents(req, res, room, url) {
     'x-accel-buffering': 'no',
     'access-control-allow-origin': '*',
   });
+  res.flushHeaders?.();
   res.write('retry: 1500\n\n');
   const deviceId = String(url.searchParams.get('device') || '').replace(/[^\w-]/g, '').slice(0, 40) || 'anon-' + uid();
   const key = String(url.searchParams.get('key') || '');
@@ -532,8 +594,14 @@ async function handleMutation(req, res, room, rest, body, key) {
   if (hostOnly.includes(action) && !isHost) {
     return json(res, 403, { error: 'Only the party host can control the music' });
   }
+  const revBefore = room.rev;
+  const holdCancelled = isHost && hostOnly.includes(action) ? cancelHold(room) : false;
 
   switch (action) {
+    case 'ready': {
+      startSyncHold(room);
+      return json(res, 200, { ok: true, state: snapshot(room) });
+    }
     case 'join':
     case 'name': {
       const name = String(body.name || '').replace(/[<>]/g, '').trim().slice(0, 32);
@@ -563,6 +631,7 @@ async function handleMutation(req, res, room, rest, body, key) {
         room.basePosition = currentPosition(room);
         room.playing = false;
         room.updatedAt = Date.now();
+        room.controlRev = (room.controlRev || 0) + 1;
         clearTimer(room);
         bump(room);
       }
@@ -580,6 +649,7 @@ async function handleMutation(req, res, room, rest, body, key) {
         room.basePosition = currentPosition(room);
         room.playing = true;
         room.updatedAt = Date.now();
+        room.controlRev = (room.controlRev || 0) + 1;
         scheduleEnd(room);
         bump(room);
       }
@@ -591,6 +661,7 @@ async function handleMutation(req, res, room, rest, body, key) {
           room.basePosition = currentPosition(room);
           room.playing = false;
           room.updatedAt = Date.now();
+          room.controlRev = (room.controlRev || 0) + 1;
           clearTimer(room);
           bump(room);
         }
@@ -598,6 +669,7 @@ async function handleMutation(req, res, room, rest, body, key) {
         room.basePosition = currentPosition(room);
         room.playing = true;
         room.updatedAt = Date.now();
+        room.controlRev = (room.controlRev || 0) + 1;
         scheduleEnd(room);
         bump(room);
       } else if (room.queue.length) {
@@ -616,6 +688,7 @@ async function handleMutation(req, res, room, rest, body, key) {
       pos = Math.max(0, dur > 0 ? Math.min(pos, Math.max(0, dur - 0.05)) : pos);
       room.basePosition = pos;
       room.updatedAt = Date.now();
+      room.controlRev = (room.controlRev || 0) + 1;
       if (room.playing) scheduleEnd(room);
       bump(room);
       break;
@@ -632,11 +705,13 @@ async function handleMutation(req, res, room, rest, body, key) {
         room.playing = true;
         room.basePosition = 0;
         room.updatedAt = Date.now();
+        room.controlRev = (room.controlRev || 0) + 1;
         scheduleEnd(room);
         bump(room);
       } else if (room.now) {
         room.basePosition = 0;
         room.updatedAt = Date.now();
+        room.controlRev = (room.controlRev || 0) + 1;
         if (room.playing) scheduleEnd(room);
         bump(room);
       }
@@ -721,6 +796,11 @@ async function handleMutation(req, res, room, rest, body, key) {
     }
     default:
       return json(res, 404, { error: 'Unknown action' });
+  }
+  if (holdCancelled && room.rev === revBefore) {
+    room.rev++;
+    save();
+    broadcast(room);
   }
   return json(res, 200, { ok: true, state: snapshot(room) });
 }
